@@ -190,61 +190,48 @@
       background: linear-gradient(135deg, #0066ff 0%, #0047b3 100%);
       position: relative;
     }
- .holo-sheen {
-   position: absolute;
-   inset: 0;
-   border-radius: 26px;
-   background:
-     radial-gradient(
-       circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
-       rgba(255, 255, 255, 0.75) 0%,
-       rgba(56, 189, 248, 0.22) 22%,
-       rgba(168, 85, 247, 0.16) 42%,
-       rgba(250, 204, 21, 0.12) 58%,
-       transparent 75%
-     ),
-     linear-gradient(
-       125deg,
-       transparent 15%,
-       rgba(0, 102, 255, 0.12) 30%,
-       rgba(56, 189, 248, 0.22) 42%,
-       rgba(232, 121, 249, 0.18) 50%,
-       rgba(253, 224, 71, 0.18) 58%,
-       rgba(255, 255, 255, 0.65) 66%,
-       transparent 80%
-     );
-   background-size: 140% 140%, 240% 240%;
-   background-position: var(--sheen-x, 50%) var(--sheen-y, 50%), var(--sheen-x, 0%) var(--sheen-y, 0%);
-   mix-blend-mode: overlay;
-   opacity: 0.95;
-   pointer-events: none;
-   z-index: 4;
-   animation: holoIdleShimmer 6s ease-in-out infinite alternate;
- }
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 4;
+    }
 
- .card::after {
-   content: "";
-   position: absolute;
-   inset: 0;
-   border-radius: 26px;
-   background: linear-gradient(
-     115deg,
-     transparent 30%,
-     rgba(0, 102, 255, 0.08) 45%,
-     rgba(192, 132, 252, 0.10) 50%,
-     rgba(56, 189, 248, 0.10) 55%,
-     transparent 70%
-   );
-   background-size: 250% 250%;
-   background-position: var(--sheen-x, 50%) var(--sheen-y, 50%);
-   pointer-events: none;
-   z-index: 4;
- }
+    .holo-sheen::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        115deg,
+        transparent 34%,
+        rgba(0, 102, 255, 0.12) 43%,
+        rgba(56, 189, 248, 0.24) 47%,
+        rgba(232, 121, 249, 0.20) 50%,
+        rgba(250, 204, 21, 0.18) 53%,
+        rgba(255, 255, 255, 0.65) 56%,
+        transparent 65%
+      );
+      transform: translate3d(var(--holo-tx, -25%), var(--holo-ty, -25%), 0);
+      will-change: transform;
+      animation: mobileHoloSweep 4.8s ease-in-out infinite alternate;
+    }
 
- @keyframes holoIdleShimmer {
-   0% { filter: hue-rotate(0deg) brightness(1); }
-   100% { filter: hue-rotate(35deg) brightness(1.06); }
- }
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover .holo-sheen::before {
+        animation: none;
+        transition: transform 0.12s ease-out;
+      }
+    }
+
+    @keyframes mobileHoloSweep {
+      0%   { transform: translate3d(-28%, -18%, 0); }
+      100% { transform: translate3d(28%, 18%, 0); }
+    }
     .card-top-bar { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
     .brand-tag {
       font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
@@ -646,17 +633,35 @@
         initCanvas();
       }, 680);
     });
+    function updateHoloPosition(dx, dy) {
+      document.documentElement.style.setProperty("--holo-tx", (dx * 26) + "%");
+      document.documentElement.style.setProperty("--holo-ty", (dy * 18) + "%");
+    }
+
     window.addEventListener("mousemove", function(e) {
       if (isDrawing || !isOpened) return;
       const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
       const dx = (e.clientX - cx) / cx, dy = (e.clientY - cy) / cy;
-      cardWrapper.style.transform = "rotateY(" + (dx * 6) + "deg) rotateX(" + (-dy * 6) + "deg)";
-      document.documentElement.style.setProperty("--sheen-x", (50 + dx * 40) + "%");
-      document.documentElement.style.setProperty("--sheen-y", (50 + dy * 40) + "%");
+      cardWrapper.style.transform = "rotateY(" + (dx * 5) + "deg) rotateX(" + (-dy * 5) + "deg)";
+      updateHoloPosition(dx, dy);
     });
 
     window.addEventListener("mouseleave", function() {
-      if (isOpened) cardWrapper.style.transform = "rotateY(0deg) rotateX(0deg)";
+      if (isOpened) {
+        cardWrapper.style.transform = "rotateY(0deg) rotateX(0deg)";
+        updateHoloPosition(0, 0);
+      }
+    });
+
+    window.addEventListener("deviceorientation", function(e) {
+      if (!isOpened || isDrawing || e.gamma === null || e.beta === null) return;
+      const dx = Math.max(-1, Math.min(1, e.gamma / 30));
+      const dy = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+      updateHoloPosition(dx, dy);
+    });
+
+    window.addEventListener("orientationchange", function() {
+      setTimeout(resizeFxCanvas, 200);
     });
 
     function playScratchSound() {
