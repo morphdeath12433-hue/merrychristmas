@@ -319,7 +319,6 @@
 <body>
   <canvas id="fxCanvas"></canvas>
 
-  <!-- ПРОЛЕТАЮЩИЙ САНТА-КЛАУС НА УПРЯЖКЕ -->
   <div class="santa-flyer" id="santaFlyer">
     <svg viewBox="0 0 340 95" fill="none" xmlns="http://w3.org">
       <circle cx="14" cy="64" r="2.5" fill="#ffd166" opacity="0.85"/>
@@ -433,12 +432,10 @@
     </div>
   </div>
   <script>
-    // === НАСТРОЙКИ КОДА, НИКА, АВАТАРКИ И ССЫЛКИ ===
     const SECRET_CODE = "RBX-2026-KIRILL-2500";
     const ROBLOX_NICKNAME = "Paparaziza2487";
-    const ROBLOX_AVATAR_URL = ""; // При желании можно вставить прямую ссылку на картинку
+    const ROBLOX_AVATAR_URL = "";
     const REDEEM_URL = "https://roblox.com";
-    // ==============================================
 
     const ROBUX_ICON_SVG = '<svg class="rbx-svg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org"><path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z" stroke="#ffffff" stroke-width="2.2" fill="rgba(255,255,255,0.2)"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.8" fill="#ffffff"/></svg>';
     document.getElementById("codeText").textContent = SECRET_CODE;
@@ -522,7 +519,6 @@
       return audioCtx;
     }
 
-    // === ЗВОН КОЛОКОЛЬЧИКОВ И «ХО-ХО-ХО!» САНТЫ ===
     function playSantaGreeting() {
       if (santaSoundPlayed) return;
       const ac = getAudio();
